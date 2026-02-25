@@ -1,0 +1,14 @@
+# Web 框架
+fastapi==0.110.0
+uvicorn==0.28.0
+
+# 异步 Redis 客户端
+redis==5.0.3
+
+# ORM 与异步 MySQL 驱动
+sqlalchemy==2.0.28
+aiomysql==0.2.0
+cryptography==42.0.5 # aiomysql 需要
+
+# 配置管理
+pydantic-settings==2.2.1

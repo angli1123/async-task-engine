@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # ==========================================
+  # 任务状态与元数据存储 (MySQL)
+  # ==========================================
+  mysql:
+    image: mysql:8.0
+    container_name: task_engine_mysql
+    restart: always
+    environment:
+      # 生产环境中这些密码应通过 .env 注入，这里为了本地开发方便直接写明
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: task_engine_db      # 容器启动时会自动创建此数据库
+      MYSQL_USER: worker_user             # 为我们的应用创建一个专属用户
+      MYSQL_PASSWORD: worker_password
+    ports:
+      - "3306:3306"                       # 暴露到本地 3306 端口
+    volumes:
+      - mysql_data:/var/lib/mysql         # 数据持久化，防止容器重启后数据丢失
+    # 强制使用 utf8mb4，防止后续任务参数中出现特殊字符或 Emoji 导致存库报错
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  # ==========================================
+  # 消息队列 Broker (Redis)
+  # ==========================================
+  redis:
+    image: redis:7.2-alpine               # 使用 alpine 轻量级镜像，体积小启动快
+    container_name: task_engine_redis
+    restart: always
+    ports:
+      - "6379:6379"                       # 暴露到本地 6379 端口
+    volumes:
+      - redis_data:/data                  # Redis 数据持久化目录
+    # 开启 AOF (Append Only File) 持久化。
+    # 这样即使 Redis 容器意外崩溃重启，未处理完的任务也不会丢失。
+    command: redis-server --appendonly yes
+
+# 声明上面用到的具名卷
+volumes:
+  mysql_data:
+  redis_data:
